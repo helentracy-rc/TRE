@@ -1,0 +1,101 @@
+<iframe
+  style="width:100%; height:600px; border:none; background:#111;"
+  srcdoc="
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; background: #111; }
+    #chartdiv { width: 100%; height: 600px; }
+  </style>
+  <script src='https://cdn.amcharts.com/lib/5/index.js'></script>
+  <script src='https://cdn.amcharts.com/lib/5/xy.js'></script>
+  <script src='https://cdn.amcharts.com/lib/5/timeline.js'></script>
+  <script src='https://cdn.amcharts.com/lib/5/themes/Animated.js'></script>
+  <script src='https://cdn.amcharts.com/lib/5/themes/Dark.js'></script>
+</head>
+<body>
+  <div id='chartdiv'></div>
+  <script>
+    am5.ready(function() {
+
+      // 1. Root + Themes
+      var root = am5.Root.new('chartdiv');
+      root.setThemes([
+        am5themes_Animated.new(root),
+        am5themes_Dark.new(root)
+      ]);
+
+      // 2. Serpentine Chart (no orientation property)
+      var chart = root.container.children.push(
+        am5timeline.SerpentineChart.new(root, {
+          levelCount: 4
+        })
+      );
+
+      // 3. Y Axis
+      var yRenderer = am5timeline.AxisRendererCurveY.new(root, {});
+      var yAxis = chart.yAxes.push(
+        am5xy.CategoryAxis.new(root, {
+          categoryField: 'category',
+          renderer: yRenderer
+        })
+      );
+
+      // 4. X Axis
+      var xRenderer = am5timeline.AxisRendererCurveX.new(root, {
+        yRenderer: yRenderer
+      });
+      var xAxis = chart.xAxes.push(
+        am5xy.DateAxis.new(root, {
+          baseInterval: { timeUnit: 'day', count: 1 },
+          renderer: xRenderer
+        })
+      );
+
+      // 5. Series
+      var series = chart.series.push(
+        am5timeline.CurveColumnSeries.new(root, {
+          xAxis: xAxis,
+          yAxis: yAxis,
+          valueXField: 'endDate',
+          openValueXField: 'startDate',
+          categoryYField: 'category',
+          tooltip: am5.Tooltip.new(root, {
+            labelText: '{category}'
+          })
+        })
+      );
+
+      series.columns.template.setAll({
+        height: am5.percent(50),
+        strokeOpacity: 0,
+        cornerRadiusBL: 4,
+        cornerRadiusBR: 4,
+        cornerRadiusTL: 4,
+        cornerRadiusTR: 4
+      });
+
+      // 6. Dummy mock data — MPE phishing response lifecycle
+      var data = [
+        { category: 'Detection',   startDate: new Date(2026,5,1).getTime(),  endDate: new Date(2026,5,3).getTime()  },
+        { category: 'Triage',      startDate: new Date(2026,5,3).getTime(),  endDate: new Date(2026,5,5).getTime()  },
+        { category: 'Analysis',    startDate: new Date(2026,5,5).getTime(),  endDate: new Date(2026,5,9).getTime()  },
+        { category: 'Containment', startDate: new Date(2026,5,9).getTime(),  endDate: new Date(2026,5,12).getTime() },
+        { category: 'Remediation', startDate: new Date(2026,5,12).getTime(), endDate: new Date(2026,5,18).getTime() },
+        { category: 'Closed',      startDate: new Date(2026,5,18).getTime(), endDate: new Date(2026,5,20).getTime() }
+      ];
+
+      yAxis.data.setAll(data);
+      series.data.setAll(data);
+
+      // 7. Animate in
+      series.appear(1000);
+      chart.appear(1000, 100);
+
+    });
+  </script>
+</body>
+</html>
+">
+</iframe>
